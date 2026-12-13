@@ -9,18 +9,18 @@
     "deploy:preview": "cf previews deploy --mode production"
   },
   "dependencies": {
-    "vue": "^3.5.45",
-    "vue-router": "^5.4.0"
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "2.0.0-beta.v.12",
-    "@types/node": "^26.6.6",
-    "@vitejs/plugin-vue": "^6.0.10",
-    "@vue/content-mapper": "4.0.0-alpha.3",
-    "cf": "1.0.0-beta.28",
-    "sass": "^1.108.0",
-    "skills": "^1.7.6",
-    "typescript": "7.1.0-dev.20261106.1",
+    "@cloudflare/vite-plugin": "2.0.1",
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/content-mapper": "4.0.0-alpha.11",
+    "cf": "1.0.0",
+    "sass": "^1.109.0",
+    "skills": "^1.10.1",
+    "typescript": "7.1.0-dev.20261202.1",
     "vite-plus": "catalog:"
   },
   "packageManager": "pnpm@12.29.0"
