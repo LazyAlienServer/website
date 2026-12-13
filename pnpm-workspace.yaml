@@ -1,5 +1,4 @@
 allowBuilds:
-  "@parcel/watcher": true
   esbuild: true
   workerd: true
 catalog:
@@ -12,3 +11,5 @@ peerDependencyRules:
     - vite
   allowedVersions:
     vite: "*"
+lockfile:
+  format: v13
