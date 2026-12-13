@@ -8,8 +8,6 @@ updates:
       npm:
         patterns:
           - "*"
-    ignore:
-      - dependency-name: "vite-plus"
 
   - package-ecosystem: "github-actions"
     directory: "/"
