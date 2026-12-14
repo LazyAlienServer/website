@@ -10,14 +10,14 @@
   },
   "dependencies": {
     "vue": "^3.5.47",
-    "vue-router": "^5.6.1"
+    "vue-router": "^5.7.0"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "2.0.1",
-    "@types/node": "^26.6.11",
+    "@cloudflare/vite-plugin": "2.0.3",
+    "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.1",
-    "@vue/content-mapper": "4.0.0-alpha.11",
-    "cf": "1.0.0",
+    "@vue/content-mapper": "4.0.0-alpha.12",
+    "cf": "1.1.0",
     "sass": "^1.109.0",
     "skills": "^1.10.1",
     "typescript": "7.1.0-dev.20261202.1",
