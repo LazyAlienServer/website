@@ -80,18 +80,23 @@ const isIPv4 = (host: string): boolean => /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
 const isRoute = (value: unknown): value is Route =>
   typeof value === "object" &&
   value !== null &&
-  isText((value as Route).name) &&
-  isText((value as Route).target) &&
-  ((value as Route).dns === undefined ||
-    (isText((value as Route).dns) && isIPv4(hostOf((value as Route).target))));
+  "name" in value &&
+  isText(value.name) &&
+  "target" in value &&
+  isText(value.target) &&
+  (!("dns" in value) ||
+    value.dns === undefined ||
+    (isText(value.dns) && isIPv4(hostOf(value.target))));
 
 const isGroup = (value: unknown): value is Group =>
   typeof value === "object" &&
   value !== null &&
-  isText((value as Group).name) &&
-  Array.isArray((value as Group).routes) &&
-  (value as Group).routes.length > 0 &&
-  (value as Group).routes.every(isRoute);
+  "name" in value &&
+  isText(value.name) &&
+  "routes" in value &&
+  Array.isArray(value.routes) &&
+  value.routes.length > 0 &&
+  value.routes.every(isRoute);
 
 // null when the secret is missing or malformed
 const parseGroups = (raw: string | undefined): Group[] | null => {
@@ -133,12 +138,10 @@ const tcping = async (target: string): Promise<boolean> => {
   }
 };
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 // online when any of 1 + RETRIES attempts connects
 const probe = async (target: string): Promise<boolean> => {
   for (let attempt = 0; attempt <= RETRIES; attempt++) {
-    if (attempt > 0) await sleep(RETRY_DELAY_MS);
+    if (attempt > 0) await scheduler.wait(RETRY_DELAY_MS);
     if (await tcping(target)) return true;
   }
   return false;
@@ -284,7 +287,7 @@ const queryA = async (nameserver: string, name: string): Promise<Set<string> | n
 const resolve = async (name: string): Promise<Set<string> | null> => {
   let nameservers: string[] | null = null;
   for (let attempt = 0; attempt <= RETRIES; attempt++) {
-    if (attempt > 0) await sleep(RETRY_DELAY_MS);
+    if (attempt > 0) await scheduler.wait(RETRY_DELAY_MS);
     try {
       nameservers ??= await nameserversOf(name);
     } catch {
@@ -391,11 +394,21 @@ const report = async (db: D1Database, groups: Group[], now: number) => {
     db.prepare("SELECT route, day AS slot, up, total FROM daily WHERE day >= ?1").bind(days[0]),
   ]);
 
-  const latestBy = new Map((latest.results as LatestRow[]).map((row) => [row.route, row]));
-  const countsBy = (rows: CountRow[]) =>
-    new Map(rows.map((row) => [`${row.route}|${row.slot}`, [row.up, row.total] as Slot]));
-  const halfHourlyBy = countsBy(halfHourly.results as CountRow[]);
-  const dailyBy = countsBy(daily.results as CountRow[]);
+  const latestBy = new Map<string, LatestRow>();
+  for (const row of latest.results) {
+    if (!("online" in row)) throw new Error("Expected a latest status row");
+    latestBy.set(row.route, row);
+  }
+  const countsBy = (rows: (LatestRow | CountRow)[]) => {
+    const counts = new Map<string, Slot>();
+    for (const row of rows) {
+      if (!("slot" in row)) throw new Error("Expected a status count row");
+      counts.set(`${row.route}|${row.slot}`, [row.up, row.total]);
+    }
+    return counts;
+  };
+  const halfHourlyBy = countsBy(halfHourly.results);
+  const dailyBy = countsBy(daily.results);
 
   let checkedAt = 0;
   const reported = await Promise.all(
