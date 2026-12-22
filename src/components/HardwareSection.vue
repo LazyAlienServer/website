@@ -33,17 +33,12 @@
           <div class="hw-tile" :class="[`hw-tile--${tile.key}`, `hw-tile--${tile.kind}`]">
             <template v-if="tile.kind === 'figure'">
               <p class="hw-lead">{{ tile.lead }}</p>
-              <p class="hw-figure">
-                {{ tile.value }}<span class="hw-unit">{{ tile.unit }}</span>
-              </p>
+              <p class="hw-figure">{{ tile.value }}<span class="hw-unit">{{ tile.unit }}</span></p>
               <p class="hw-note">{{ tile.note }}</p>
             </template>
             <template v-else>
               <span class="hw-icon" aria-hidden="true" v-html="tile.icon"></span>
-              <p class="hw-text">
-                <strong>{{ tile.strong }}</strong
-                >{{ tile.text }}
-              </p>
+              <p class="hw-text"><strong>{{ tile.strong }}</strong>{{ tile.text }}</p>
             </template>
           </div>
         </li>
