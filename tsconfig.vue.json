@@ -1,0 +1,10 @@
+{
+  // Oxlint cannot enable external code when it loads the base tsconfig.
+  "extends": "./tsconfig.json",
+  "contentMappers": [
+    {
+      "package": "@vue/content-mapper",
+      "options": { "target": 3.5 }
+    }
+  ]
+}
