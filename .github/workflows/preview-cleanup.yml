@@ -31,12 +31,14 @@ jobs:
           PREVIEW_NAME: ${{ github.event.pull_request.head.ref }}
         run: |
           set -u -o pipefail
-          if output="$(pnpm exec cf previews delete "$PREVIEW_NAME" --worker las-web --force 2>&1)"; then
+          if output="$(pnpm exec cf previews delete "$PREVIEW_NAME" --worker las-web --force 2>&1 >/dev/null)"; then
             printf '%s\n' "$output"
           else
             status=$?
             printf '%s\n' "$output"
-            if printf '%s\n' "$output" | grep -q '\[10025\]'; then
+            # cf emits warnings before the final JSON error on stderr.
+            if printf '%s\n' "$output" | awk 'NF { last = $0 } END { print last }' |
+              jq -e '.error.kind == "api" and any(.error.errors[]?; .code == 10025)' >/dev/null; then
               echo "Preview '$PREVIEW_NAME' was already deleted."
             else
               exit "$status"
