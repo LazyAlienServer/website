@@ -1,8 +1,20 @@
+import workersLint from "@cloudflare/oxlint-config/vite-plus";
+import { defineConfig } from "vite-plus";
 import vue from "@vitejs/plugin-vue";
 import { fileURLToPath, URL } from "node:url";
 import { cloudflare } from "@cloudflare/vite-plugin";
 
-export default {
+// Apply Cloudflare's promise and type-safety checks without its project-wide style rules.
+const workerRules = Object.fromEntries(
+  Object.entries(workersLint.rules ?? {}).filter(
+    ([name]) =>
+      name.startsWith("typescript/") ||
+      name === "@typescript-eslint/no-misused-promises" ||
+      name === "no-promise-executor-return",
+  ),
+);
+
+export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
@@ -11,6 +23,7 @@ export default {
     ignorePatterns: ["dist/**"],
     plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "vue"],
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
+    overrides: [{ files: ["worker/**/*.ts"], rules: workerRules }],
     rules: {
       "vite-plus/prefer-vite-plus-imports": "error",
       "import/no-commonjs": "error",
@@ -62,4 +75,4 @@ export default {
     assetsDir: "assets",
     sourcemap: false,
   },
-};
+});
